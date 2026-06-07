@@ -15,3 +15,14 @@
 00:20:59 [INFO    ] src.ui.main_window: Mod komutu gönderildi: OTONOM (başarı=True)
 00:21:00 [INFO    ] src.ui.control_panel: Sürüş modu → MANUEL
 00:21:00 [INFO    ] src.ui.main_window: Mod komutu gönderildi: MANUEL (başarı=True)
+00:32:15 [INFO    ] src.workers.telemetry_worker: Telemetri bağlantısı kuruldu: ('127.0.0.1', 51928)
+00:34:28 [INFO    ] src.ui.control_panel: Sürüş modu → OTONOM
+00:34:28 [INFO    ] src.ui.main_window: Mod komutu gönderildi: OTONOM (başarı=True)
+00:34:51 [INFO    ] src.ui.main_window: Uygulama kapatılıyor, kaynaklar temizleniyor...
+00:34:51 [INFO    ] src.workers.heartbeat_worker: Heartbeat durduruldu.
+00:34:52 [INFO    ] src.workers.camera_worker: [İleri Sürüş] Kamera iş parçacığı sonlandı.
+00:34:52 [INFO    ] src.workers.camera_worker: [Geri Sürüş] Kamera iş parçacığı sonlandı.
+00:34:52 [INFO    ] src.workers.camera_worker: [Nişan] Kamera iş parçacığı sonlandı.
+00:34:52 [INFO    ] src.workers.telemetry_worker: Telemetri iş parçacığı sonlandı.
+00:34:52 [INFO    ] src.ui.main_window: Tüm kaynaklar temizlendi.
+00:34:52 [INFO    ] __main__: Uygulama sonlandı (kod=0).
