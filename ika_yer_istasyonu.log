@@ -1,0 +1,17 @@
+00:20:04 [INFO    ] __main__: ============================================================
+00:20:04 [INFO    ] __main__: İKA Yer İstasyonu başlatılıyor...
+00:20:04 [INFO    ] __main__: ============================================================
+00:20:10 [INFO    ] src.workers.heartbeat_worker: Heartbeat başlatıldı → 192.168.1.100:5002 (her 100 ms)
+00:20:10 [INFO    ] src.workers.camera_worker: [Geri Sürüş] UDP kamera soketi dinleniyor: port 5011
+00:20:10 [INFO    ] src.workers.camera_worker: [İleri Sürüş] UDP kamera soketi dinleniyor: port 5010
+00:20:10 [INFO    ] src.workers.camera_worker: [Nişan] UDP kamera soketi dinleniyor: port 5012
+00:20:10 [INFO    ] src.workers.telemetry_worker: Telemetri soketi dinleniyor: port 5001
+00:20:10 [INFO    ] src.ui.main_window: Tüm worker'lar başlatıldı.
+00:20:11 [INFO    ] __main__: Pencere açıldı. Uygulama döngüsü başlıyor.
+00:20:12 [WARNING ] src.workers.camera_worker: [Geri Sürüş] Kamera akışı zaman aşımı.
+00:20:12 [WARNING ] src.workers.camera_worker: [İleri Sürüş] Kamera akışı zaman aşımı.
+00:20:12 [WARNING ] src.workers.camera_worker: [Nişan] Kamera akışı zaman aşımı.
+00:20:59 [INFO    ] src.ui.control_panel: Sürüş modu → OTONOM
+00:20:59 [INFO    ] src.ui.main_window: Mod komutu gönderildi: OTONOM (başarı=True)
+00:21:00 [INFO    ] src.ui.control_panel: Sürüş modu → MANUEL
+00:21:00 [INFO    ] src.ui.main_window: Mod komutu gönderildi: MANUEL (başarı=True)
