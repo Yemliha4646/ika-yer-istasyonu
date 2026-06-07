@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DGM ŞAHİ – İKA Kontrol Merkezi</title>
+  <meta name="description" content="DGM ŞAHİ Teknofest İKA Yer İstasyonu – Tek Sayfa Kontrol Merkezi"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     HEADER
+══════════════════════════════════════ -->
+<header class="hdr">
+  <!-- Marka -->
+  <div class="hdr-brand">
+    <svg class="brand-hex" width="36" height="40" viewBox="0 0 36 40">
+      <polygon points="18,1 35,10 35,30 18,39 1,30 1,10" fill="none" stroke="#f59e0b" stroke-width="1.4"/>
+      <polygon points="18,6 30,13 30,27 18,34 6,27 6,13" fill="rgba(245,158,11,0.06)" stroke="#f59e0b" stroke-width="0.7"/>
+      <text x="18" y="25" text-anchor="middle" fill="#f59e0b" font-size="12" font-family="Exo 2" font-weight="900">Ş</text>
+    </svg>
+    <div>
+      <div class="brand-name">DGM ŞAHİ</div>
+      <div class="brand-sub">İKA YER İSTASYONU · TEKNOFEST 2026</div>
+    </div>
+  </div>
+
+  <!-- Bağlantı -->
+  <div class="hdr-conn">
+    <div class="conn-field">
+      <label>ADRES</label>
+      <input id="inp-addr" type="text" value="192.168.1.100" placeholder="IP Adresi"/>
+    </div>
+    <div class="conn-field narrow">
+      <label>PORT</label>
+      <input id="inp-port" type="number" value="8080" placeholder="Port"/>
+    </div>
+    <button class="btn-conn" id="btn-conn" onclick="toggleConn()">
+      <span class="btn-conn-dot" id="conn-dot"></span>
+      <span id="conn-txt">BAĞLAN</span>
+    </button>
+  </div>
+
+  <!-- Mod seçici -->
+  <div class="hdr-modes">
+    <button class="mode-pill active" id="mp-manual" onclick="setMode('manual')" title="Manuel sürüş">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+      MANUEL
+    </button>
+    <button class="mode-pill" id="mp-auto" onclick="setMode('auto')" title="Otonom sürüş">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.41 16.09l-4.59-4.59 1.41-1.41 3.17 3.17 6.17-6.17 1.42 1.42-7.58 7.58z"/></svg>
+      OTONOM
+    </button>
+    <button class="mode-pill" id="mp-rc" onclick="setMode('rc')" title="RC Kontrol">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="3.5"/><path d="M12 13c-5 0-8 2.5-8 4v1h16v-1c0-1.5-3-4-8-4z"/></svg>
+      RC
+    </button>
+  </div>
+
+  <!-- Sağ durum -->
+  <div class="hdr-right">
+    <div class="hdr-clock" id="clock">00:00:00</div>
+    <div class="hdr-status-pill" id="status-pill">
+      <span id="status-dot-h" class="sdot"></span>
+      <span id="status-txt-h">BAĞLI DEĞİL</span>
+    </div>
+    <button class="estop-btn" id="estop-btn" onclick="triggerEstop()" title="Ctrl+E">
+      ⬡ ACİL DURDUR
+    </button>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════
+     ANA GRID
+══════════════════════════════════════ -->
+<main class="main-grid">
+
+  <!-- ─── SOL KOLON ─── -->
+  <aside class="col-left">
+
+    <!-- Telemetri kartları -->
+    <section class="card">
+      <div class="card-hdr"><span class="card-ico">📡</span>TELEMETRİ <span class="live-badge">CANLI</span></div>
+      <div class="telem-grid">
+        <div class="tc" id="tc-spd">
+          <div class="tc-icon">⚡</div>
+          <div class="tc-val" id="tv-spd">0.0</div>
+          <div class="tc-unit">km/s</div>
+          <div class="tc-lbl">HIZ</div>
+          <div class="tc-bar"><div class="tc-fill" id="tf-spd" style="width:0%"></div></div>
+        </div>
+        <div class="tc" id="tc-bat">
+          <div class="tc-icon">🔋</div>
+          <div class="tc-val" id="tv-bat">100</div>
+          <div class="tc-unit">%</div>
+          <div class="tc-lbl">BATARYA</div>
+          <div class="tc-bar"><div class="tc-fill green" id="tf-bat" style="width:100%"></div></div>
+        </div>
+        <div class="tc" id="tc-volt">
+          <div class="tc-icon">⚙️</div>
+          <div class="tc-val" id="tv-volt">24.0</div>
+          <div class="tc-unit">V</div>
+          <div class="tc-lbl">VOLTAJ</div>
+          <div class="tc-bar"><div class="tc-fill amber" id="tf-volt" style="width:100%"></div></div>
+        </div>
+        <div class="tc" id="tc-curr">
+          <div class="tc-icon">💡</div>
+          <div class="tc-val" id="tv-curr">0.0</div>
+          <div class="tc-unit">A</div>
+          <div class="tc-lbl">AKIM</div>
+          <div class="tc-bar"><div class="tc-fill orange" id="tf-curr" style="width:0%"></div></div>
+        </div>
+        <div class="tc" id="tc-sig">
+          <div class="tc-icon">📶</div>
+          <div class="tc-val" id="tv-sig">--</div>
+          <div class="tc-unit">dBm</div>
+          <div class="tc-lbl">RF SİNYAL</div>
+          <div class="tc-bar"><div class="tc-fill blue" id="tf-sig" style="width:0%"></div></div>
+        </div>
+        <div class="tc" id="tc-tmp">
+          <div class="tc-icon">🌡️</div>
+          <div class="tc-val" id="tv-tmp">25</div>
+          <div class="tc-unit">°C</div>
+          <div class="tc-lbl">SICAKLIK</div>
+          <div class="tc-bar"><div class="tc-fill cyan" id="tf-tmp" style="width:50%"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- IMU -->
+    <section class="card">
+      <div class="card-hdr"><span class="card-ico">🧭</span>IMU · MPU6050</div>
+      <div class="imu-row">
+        <div class="imu-item">
+          <div class="imu-lbl">ROLL</div>
+          <div class="arc-gauge" id="g-roll">
+            <svg viewBox="0 0 80 45" width="80">
+              <path d="M8 42 A34 34 0 0 1 72 42" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="5" stroke-linecap="round"/>
+              <path id="arc-roll" d="M8 42 A34 34 0 0 1 72 42" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" stroke-dasharray="107" stroke-dashoffset="53"/>
+              <line id="ndl-roll" x1="40" y1="42" x2="40" y2="12" stroke="#fcd34d" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="imu-val" id="iv-roll">0.0°</div>
+        </div>
+        <div class="imu-item">
+          <div class="imu-lbl">PITCH</div>
+          <div class="arc-gauge">
+            <svg viewBox="0 0 80 45" width="80">
+              <path d="M8 42 A34 34 0 0 1 72 42" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="5" stroke-linecap="round"/>
+              <path id="arc-pitch" d="M8 42 A34 34 0 0 1 72 42" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" stroke-dasharray="107" stroke-dashoffset="53"/>
+              <line id="ndl-pitch" x1="40" y1="42" x2="40" y2="12" stroke="#fcd34d" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="imu-val" id="iv-pitch">0.0°</div>
+        </div>
+        <div class="imu-item">
+          <div class="imu-lbl">YAW / PUSULA</div>
+          <div class="compass" id="compass">
+            <div class="cmp-ring">
+              <span class="cn">K</span><span class="cs">G</span>
+              <span class="ce">D</span><span class="cw">B</span>
+            </div>
+            <div class="cmp-needle" id="cmp-needle"></div>
+          </div>
+          <div class="imu-val" id="iv-yaw">0.0°</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Motorlar & Joystick -->
+    <section class="card">
+      <div class="card-hdr"><span class="card-ico">🕹️</span>KONTROL & MOTORLAR</div>
+      <div class="ctrl-row">
+        <!-- Joystick -->
+        <div class="joy-wrap">
+          <div class="joy-pad" id="joy-pad">
+            <div class="joy-ring-outer"></div>
+            <div class="joy-ring-inner"></div>
+            <div class="joy-knob" id="joy-knob">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+                <circle cx="11" cy="11" r="10" stroke="#fcd34d" stroke-width="1.5"/>
+                <path d="M11 5v3M11 14v3M5 11h3M14 11h3" stroke="#fcd34d" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+          <div class="joy-labels">
+            <span class="joy-label-top">İLERİ</span>
+            <div class="joy-label-mid">
+              <span>SOL</span><span>SAĞ</span>
+            </div>
+            <span class="joy-label-bot">GERİ</span>
+          </div>
+          <div class="joy-vals">
+            <span id="jv-fwd">İ/G: 0</span>
+            <span id="jv-lr">S/S: 0</span>
+          </div>
+        </div>
+        <!-- Motorlar -->
+        <div class="motors-wrap">
+          <div class="motor-panel">
+            <div class="motor-title">SOL PALET</div>
+            <div class="motor-arc" id="marc-l">
+              <svg viewBox="0 0 60 60" width="60">
+                <circle cx="30" cy="30" r="24" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="5"/>
+                <circle id="mc-l" cx="30" cy="30" r="24" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"
+                  stroke-dasharray="150.8" stroke-dashoffset="150.8" transform="rotate(-90 30 30)"/>
+              </svg>
+              <div class="motor-rpm-center" id="mrpm-l">0</div>
+            </div>
+            <div class="motor-sub" id="mA-l">0.0A</div>
+          </div>
+          <div class="motor-panel">
+            <div class="motor-title">SAĞ PALET</div>
+            <div class="motor-arc" id="marc-r">
+              <svg viewBox="0 0 60 60" width="60">
+                <circle cx="30" cy="30" r="24" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="5"/>
+                <circle id="mc-r" cx="30" cy="30" r="24" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"
+                  stroke-dasharray="150.8" stroke-dashoffset="150.8" transform="rotate(-90 30 30)"/>
+              </svg>
+              <div class="motor-rpm-center" id="mrpm-r">0</div>
+            </div>
+            <div class="motor-sub" id="mA-r">0.0A</div>
+          </div>
+        </div>
+      </div>
+      <!-- SBUS hızlı gösterge -->
+      <div class="sbus-mini" id="sbus-mini"></div>
+    </section>
+
+  </aside>
+
+  <!-- ─── ORTA KOLON ─── -->
+  <section class="col-center">
+
+    <!-- Harita -->
+    <div class="card map-card">
+      <div class="card-hdr">
+        <span class="card-ico">🗺️</span>GPS HARİTA
+        <span class="gps-pill" id="gps-pill">
+          <span id="gps-lat-h">39.9208° K</span> / <span id="gps-lon-h">32.8541° D</span> · <span id="gps-alt-h">850m</span>
+        </span>
+        <div class="map-ctrl-inline">
+          <button onclick="mz(1.2)">+</button>
+          <button onclick="mz(0.8)">−</button>
+          <button onclick="mr()">⌂</button>
+          <button onclick="clearWpts()" title="Yol noktalarını temizle">✕ YP</button>
+        </div>
+      </div>
+      <div class="map-body">
+        <canvas id="map-cv" width="800" height="340"></canvas>
+        <div class="map-hint">Haritaya tıkla → yol noktası ekle</div>
+        <div class="map-legend2">
+          <span>🟡 Araç</span><span>🔵 Yol Noktası</span><span>🟢 Geçilen Rota</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- LiDAR + grafik alt satır -->
+    <div class="center-bottom">
+      <!-- LiDAR -->
+      <div class="card lidar-card">
+        <div class="card-hdr"><span class="card-ico">📡</span>LiDAR · RPLIDAR A1 · 360°</div>
+        <canvas id="lidar-cv" width="200" height="200"></canvas>
+      </div>
+
+      <!-- Telemetri grafiği -->
+      <div class="card chart-card">
+        <div class="card-hdr">
+          <span class="card-ico">📈</span>CANLI GRAFİK
+          <span class="chart-legend">
+            <span class="cl blue">■ Hız</span>
+            <span class="cl amber">■ Voltaj</span>
+            <span class="cl red">■ Akım</span>
+          </span>
+        </div>
+        <canvas id="chart-cv" width="420" height="130"></canvas>
+      </div>
+
+      <!-- Sistem log -->
+      <div class="card log-card">
+        <div class="card-hdr">
+          <span class="card-ico">📋</span>SİSTEM GÜNLÜĞÜ
+          <button class="tiny-btn" onclick="clearLog()">Temizle</button>
+        </div>
+        <div class="log-list" id="log-list"></div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ─── SAĞ ÜST: KAMERALAR ─── -->
+  <section class="col-cam">
+
+    <!-- Ana kamera -->
+    <div class="card cam-card-main">
+      <div class="card-hdr">
+        <span class="cam-badge">CAM-1</span> ÖN KAMERA
+        <span class="algo-tag yolo" id="yolo-tag">YOLOv8 AKTİF</span>
+        <span class="hud-fps">FPS: <b id="fps1">0</b></span>
+      </div>
+      <div class="cam-wrap">
+        <canvas id="cv1" width="520" height="292"></canvas>
+        <!-- YOLO deteksiyon kutuları -->
+        <div class="det-overlay" id="det-overlay"></div>
+        <!-- Scan tarama çizgisi -->
+        <div class="scan-line" id="scan-line"></div>
+        <!-- Crosshair köşeleri -->
+        <div class="corner tl"></div><div class="corner tr"></div>
+        <div class="corner bl"></div><div class="corner br"></div>
+      </div>
+    </div>
+
+    <!-- Taret kamera + LiDAR mini görünüm -->
+    <div class="cam-row-small">
+      <div class="card cam-card-sm">
+        <div class="card-hdr">
+          <span class="cam-badge taret">CAM-3</span> TARET
+          <span id="taret-lock-badge" class="lock-badge unlocked">🔓 KİLİTSİZ</span>
+          <span class="hud-fps">FPS: <b id="fps3">0</b></span>
+        </div>
+        <div class="cam-wrap sm">
+          <canvas id="cv3" width="250" height="140"></canvas>
+          <div class="scope-overlay">
+            <svg viewBox="0 0 250 140" class="scope-svg">
+              <circle cx="125" cy="70" r="50" fill="none" stroke="rgba(239,68,68,0.35)" stroke-width="1"/>
+              <circle cx="125" cy="70" r="30" fill="none" stroke="rgba(239,68,68,0.2)" stroke-width="1"/>
+              <line x1="125" y1="0" x2="125" y2="140" stroke="rgba(239,68,68,0.25)" stroke-width="1"/>
+              <line x1="0" y1="70" x2="250" y2="70" stroke="rgba(239,68,68,0.25)" stroke-width="1"/>
+              <circle id="target-dot" cx="125" cy="70" r="3" fill="#ef4444"/>
+            </svg>
+          </div>
+        </div>
+        <!-- Taret sürgüleri -->
+        <div class="taret-sliders">
+          <div class="ts-row">
+            <label>PAN</label>
+            <input type="range" id="sl-pan" min="-90" max="90" value="0" oninput="onPan()"/>
+            <span id="sl-pan-v">0°</span>
+          </div>
+          <div class="ts-row">
+            <label>TILT</label>
+            <input type="range" id="sl-tilt" min="-30" max="30" value="0" oninput="onTilt()"/>
+            <span id="sl-tilt-v">0°</span>
+          </div>
+          <div class="taret-btns">
+            <button class="tbtn fire" onclick="doFire()" id="fire-btn">🎯 ATIŞ</button>
+            <button class="tbtn" onclick="resetTaret()">↺ SIFIRLA</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ─── SAĞ KOLON ─── -->
+  <aside class="col-right">
+
+    <!-- Görev timer + sayaçlar -->
+    <section class="card">
+      <div class="card-hdr"><span class="card-ico">🏁</span>GÖREV</div>
+      <div class="mission-timer" id="m-timer">00:00:00</div>
+      <div class="mission-counters">
+        <div class="mc-item">
+          <div class="mc-val" id="mc-stage">0/9</div>
+          <div class="mc-lbl">Aşama</div>
+        </div>
+        <div class="mc-item">
+          <div class="mc-val green" id="mc-hit">0/0</div>
+          <div class="mc-lbl">İsabet</div>
+        </div>
+        <div class="mc-item">
+          <div class="mc-val red" id="mc-penalty">0</div>
+          <div class="mc-lbl">Ceza</div>
+        </div>
+      </div>
+      <div class="mission-btns">
+        <button class="mbtn start" id="mb-start" onclick="mStart()">▶ BAŞLAT</button>
+        <button class="mbtn pause" id="mb-pause" onclick="mPause()" disabled>⏸ DURDUR</button>
+        <button class="mbtn abort" id="mb-abort" onclick="mAbort()" disabled>⛔ İPTAL</button>
+      </div>
+    </section>
+
+    <!-- Parkur aşamaları -->
+    <section class="card stages-card">
+      <div class="card-hdr"><span class="card-ico">🗺️</span>PARKUR AŞAMALARI</div>
+      <div class="stages-list" id="stages-list">
+        <!-- JS ile doldurulur -->
+      </div>
+    </section>
+
+    <!-- PID + Sistem -->
+    <section class="card">
+      <div class="card-hdr"><span class="card-ico">⚙️</span>PID & SİSTEM</div>
+      <!-- PID özet -->
+      <div class="pid-mini">
+        <div class="pid-col">
+          <div class="pid-lbl">HIZ PID</div>
+          <div class="pid-row-m"><span>Kp</span><input class="pid-inp" id="pkp" value="1.20"/></div>
+          <div class="pid-row-m"><span>Ki</span><input class="pid-inp" id="pki" value="0.05"/></div>
+          <div class="pid-row-m"><span>Kd</span><input class="pid-inp" id="pkd" value="0.10"/></div>
+        </div>
+        <div class="pid-col">
+          <div class="pid-lbl">YÖN PID</div>
+          <div class="pid-row-m"><span>Kp</span><input class="pid-inp" id="hkp" value="2.00"/></div>
+          <div class="pid-row-m"><span>Ki</span><input class="pid-inp" id="hki" value="0.01"/></div>
+          <div class="pid-row-m"><span>Kd</span><input class="pid-inp" id="hkd" value="0.30"/></div>
+        </div>
+      </div>
+      <button class="apply-pid-btn" onclick="applyPID()">✔ PID Uygula</button>
+
+      <!-- Sistem sağlığı -->
+      <div class="sys-grid">
+        <div class="sys-bar-item">
+          <div class="sys-lbl">RPi 5 CPU</div>
+          <div class="sys-bar-wrap"><div class="sys-fill" id="sf-rpi" style="width:30%"></div></div>
+          <div class="sys-pct" id="sp-rpi">30%</div>
+        </div>
+        <div class="sys-bar-item">
+          <div class="sys-lbl">Jetson GPU</div>
+          <div class="sys-bar-wrap"><div class="sys-fill orange" id="sf-jt" style="width:55%"></div></div>
+          <div class="sys-pct" id="sp-jt">55%</div>
+        </div>
+        <div class="sys-bar-item">
+          <div class="sys-lbl">STM32 WDG</div>
+          <div class="sys-bar-wrap"><div class="sys-fill green" id="sf-stm" style="width:20%"></div></div>
+          <div class="sys-pct" id="sp-stm">OK</div>
+        </div>
+        <div class="sys-bar-item">
+          <div class="sys-lbl">BMS SOC</div>
+          <div class="sys-bar-wrap"><div class="sys-fill" id="sf-bms" style="width:90%"></div></div>
+          <div class="sys-pct" id="sp-bms">90%</div>
+        </div>
+      </div>
+
+      <!-- Sensör hızlı durum -->
+      <div class="sensor-pills">
+        <div class="sp-item ok" id="sens-lidar" title="RPLIDAR A1">⬡ LiDAR</div>
+        <div class="sp-item ok" id="sens-imu" title="MPU6050">⬡ IMU</div>
+        <div class="sp-item ok" id="sens-gps" title="GNSS+EKF">⬡ GPS</div>
+        <div class="sp-item ok" id="sens-cam" title="RPi Kamera ×3">⬡ Kamera</div>
+        <div class="sp-item ok" id="sens-bme" title="BME280">⬡ BME280</div>
+        <div class="sp-item ok" id="sens-acs" title="ACS758 100A">⬡ Akım</div>
+        <div class="sp-item ok" id="sens-water" title="Su Seviye">⬡ Su</div>
+        <div class="sp-item ok" id="sens-wdg" title="STM32 Watchdog">⬡ Watchdog</div>
+      </div>
+    </section>
+
+    <!-- Algoritma durum -->
+    <section class="card">
+      <div class="card-hdr"><span class="card-ico">🤖</span>ALGORİTMALAR</div>
+      <div class="algo-grid" id="algo-grid">
+        <!-- JS ile doldurulur -->
+      </div>
+    </section>
+
+  </aside>
+
+</main>
+
+<!-- ══════════════════ ALT DURUM ÇUBUĞU ══════════════════ -->
+<footer class="status-bar">
+  <div class="sb-item">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="#f59e0b"><circle cx="12" cy="12" r="10"/></svg>
+    <span id="sb-mode">MANUEL MOD</span>
+  </div>
+  <div class="sb-divider"></div>
+  <div class="sb-item"><span id="sb-bat">🔋 100%</span></div>
+  <div class="sb-divider"></div>
+  <div class="sb-item"><span id="sb-volt">⚡ 24.0V</span></div>
+  <div class="sb-divider"></div>
+  <div class="sb-item"><span id="sb-speed">🚗 0.0 km/s</span></div>
+  <div class="sb-divider"></div>
+  <div class="sb-item"><span id="sb-gps">📍 39.9208, 32.8541</span></div>
+  <div class="sb-divider"></div>
+  <div class="sb-stretch">
+    <div class="algo-bar-mini" id="algo-bar-mini"></div>
+  </div>
+  <div class="sb-item"><span style="color:var(--text-dim);font-size:10px">Ctrl+E: Acil Dur | 1/2/3: Mod</span></div>
+</footer>
+
+<!-- E-STOP Overlay -->
+<div class="estop-overlay" id="estop-overlay" style="display:none">
+  <div class="estop-box">
+    <div class="estop-icon">🛑</div>
+    <div class="estop-title">ACİL DURDURMA</div>
+    <div class="estop-msg">Tüm motorlar durduruldu.<br/>Watchdog güvenli moda aldı.</div>
+    <button class="estop-resume" onclick="resumeSystem()">↺ Sistemi Yeniden Başlat</button>
+  </div>
+</div>
+
+<!-- Toast bildirimleri -->
+<div class="toast-container" id="toast-container"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
